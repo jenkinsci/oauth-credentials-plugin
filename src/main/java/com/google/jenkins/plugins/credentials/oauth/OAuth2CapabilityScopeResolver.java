@@ -29,8 +29,8 @@ public abstract class OAuth2CapabilityScopeResolver implements ExtensionPoint {
     /**
      * Finds the applicable resolver for a credentials type and resolves it.
      *
-     * @return the requirement, or {@code null} if no resolver is registered for the
-     *     credentials type, or the applicable resolver couldn't satisfy the capabilities
+     * @return the requirement, or {@code null} if no applicable resolver is registered for
+     *     the credentials type, or no applicable resolver could satisfy the capabilities
      */
     @CheckForNull
     public static OAuth2ScopeRequirement resolve(
@@ -38,7 +38,10 @@ public abstract class OAuth2CapabilityScopeResolver implements ExtensionPoint {
             @NonNull Collection<OAuth2ScopeCapability> capabilities) {
         for (OAuth2CapabilityScopeResolver resolver : ExtensionList.lookup(OAuth2CapabilityScopeResolver.class)) {
             if (resolver.isApplicable(credentialsType)) {
-                return resolver.resolveRequirement(capabilities);
+                OAuth2ScopeRequirement requirement = resolver.resolveRequirement(capabilities);
+                if (requirement != null) {
+                    return requirement;
+                }
             }
         }
         return null;
